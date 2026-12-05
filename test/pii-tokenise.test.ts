@@ -507,13 +507,13 @@ describe('the hooks module (Claude Code function hooks, early access)', () => {
   });
 
   test('a delivery whose @ is no personal address goes on unchanged, not held', async () => {
-    const text = '@claude please look. Co-Authored-By: Claude <noreply@anthropic.com>';
+    const text = '@gov please look. Co-Authored-By: Claude <noreply@anthropic.com>';
     const passed = await receive(engine(realRun), text);
     assert.equal(passed.text, text);
   });
 
   test('a clean exit that prints nothing is nothing to rewrite, whether or not the engine sets stdout', async () => {
-    const text = '@claude please look.';
+    const text = '@gov please look.';
     const silent = async () => ({ exitCode: 0, stderr: '' }) as unknown as { exitCode: number; stdout: string; stderr: string };
     assert.equal((await receive(engine(silent), text)).text, text);
     assert.equal((await submit(engine(silent), text))!.text, text);
