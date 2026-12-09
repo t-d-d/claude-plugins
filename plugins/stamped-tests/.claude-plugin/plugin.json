@@ -1,0 +1,8 @@
+{
+  "name": "stamped-tests",
+  "version": "0.1.0",
+  "description": "Record a slow check's passing result in git as a stamp, and rerun the check only when its input files change. A skill, one script, and a composite action that runs the same script in CI.",
+  "author": { "name": "t-d-d" },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/t-d-d/claude-plugins"
+}

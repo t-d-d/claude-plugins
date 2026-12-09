@@ -1,0 +1,76 @@
+name: Stamped tests
+description: >-
+  Run stamp.mjs in a workflow: check that the committed stamps still match
+  their inputs, run the stale tasks under a file-access trace, or audit the
+  fresh ones. It is the script the stamped-tests skill runs in a session, at
+  the tag this action is called at, so a session and a workflow agree on what
+  a stamp means.
+
+  The caller checks out the repo first, on the branch itself when `commit` is
+  true, and sets up whatever its tasks need.
+
+inputs:
+  command:
+    description: 'check, run or audit'
+    required: true
+  args:
+    description: 'Extra flags for the script, such as --strict or --require-traced'
+    required: false
+    default: ''
+  commit:
+    description: >-
+      When true, commit .stamps/ as stamp-bot and push to the checked-out
+      branch after the script has run, whether or not it passed, so the tasks
+      that did pass keep their stamps. Nothing is committed when no stamp
+      changed.
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Install strace
+      if: inputs.command == 'run'
+      shell: bash
+      run: |
+        command -v strace >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq strace; }
+
+    # The script's exit status is kept for the last step, so the commit step
+    # runs between the two.
+    - name: Run stamp.mjs
+      id: stamp
+      shell: bash
+      env:
+        STAMP_RUNNER: ci
+        STAMP_SCRIPT: ${{ github.action_path }}/stamp.mjs
+        STAMP_COMMAND: ${{ inputs.command }}
+        STAMP_ARGS: ${{ inputs.args }}
+      run: |
+        case "$STAMP_COMMAND" in
+          check|run|audit) ;;
+          *) echo "stamped-tests: command must be check, run or audit" >&2; exit 2 ;;
+        esac
+        status=0
+        # STAMP_ARGS is a list of flags, split on spaces on purpose.
+        node "$STAMP_SCRIPT" "$STAMP_COMMAND" $STAMP_ARGS || status=$?
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+
+    - name: Commit stamps
+      if: always() && inputs.commit == 'true'
+      shell: bash
+      run: |
+        [ -d .stamps ] || exit 0
+        git add -A -- .stamps
+        if git diff --cached --quiet -- .stamps; then
+          echo "No stamp changed."
+          exit 0
+        fi
+        git -c user.name=stamp-bot -c user.email=stamp-bot@users.noreply.github.com \
+          commit -q -m "stamp: update stamps" -- .stamps
+        git push -q
+
+    - name: Report the script's status
+      shell: bash
+      env:
+        STATUS: ${{ steps.stamp.outputs.status }}
+      run: exit "${STATUS:-1}"

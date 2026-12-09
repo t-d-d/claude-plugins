@@ -64,6 +64,16 @@
         "ref": "session-signoff--v0.1.0"
       },
       "description": "Ask a session on your own machine to archive itself once its reply ends with the sign-off line."
+    },
+    {
+      "name": "stamped-tests",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/t-d-d/claude-plugins.git",
+        "path": "plugins/stamped-tests",
+        "ref": "stamped-tests--v0.1.0"
+      },
+      "description": "Record a slow check's passing result in git as a stamp, and rerun the check only when its input files change."
     }
   ]
 }
