@@ -13,6 +13,24 @@ every push and PR (`.github/workflows/ci.yml`). Tests are `test/**/*.test.ts`,
 run by `node --test` with type stripping; shared readers are in
 `test/helpers/`.
 
+## Before pushing
+
+Catch up to main first, so a pull request never opens with conflicts:
+
+```sh
+git fetch origin main
+git merge origin/main
+npm test
+git push
+```
+
+Fix any conflict and any test the merge breaks before you push.
+
+## Do the work; don't queue it
+
+Never queue a suggested task (`spawn_task`) in place of work you were asked
+to do: do the work, or, if it is out of scope, open an issue for it.
+
 ## Releases
 
 A plugin is released by the tag `<name>--v<version>`. Change the version in
