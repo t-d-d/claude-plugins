@@ -94,6 +94,31 @@ describe('session-signoff: a local session that signs off is asked, once, to arc
     assert.ok(without.includes(SIGN_OFF), `without the tool: ${without}`);
   });
 
+  // In a Remote Control session the desktop app serves, the app refuses the
+  // archive while the connection is live, and the connection closes only
+  // when the dispatcher's archive runs, after this turn ends. So a refused
+  // session waits in the background, tries again when the wait wakes it,
+  // and stops after three tries in all, leaving it to the sidebar.
+  test('a refusal for live work is retried after a background sleep, three tries in all', () => {
+    const { result } = stop({ message: SIGN_OFF });
+    const request = result.stderr;
+    const [, refused] = request.split('If the tool refuses');
+    assert.ok(refused !== undefined, `the request names the refusal: ${request}`);
+    assert.match(refused, /live work/);
+    assert.match(refused, /background/);
+    assert.match(refused, /sleep 60/);
+    assert.match(refused, /call the tool again/);
+    assert.match(refused, /three tries/);
+    assert.match(refused, /sidebar/);
+    // A sleep still running means the next try is not due yet.
+    assert.match(refused, /still running/);
+    // Every branch ends the reply with the sign-off line: the refused wait,
+    // the try that is not due, and the last refusal.
+    assert.equal(refused.split(`"${SIGN_OFF}"`).length - 1, 3, refused);
+    // The retry starts nothing but the sleep: no other tool joins the request.
+    assert.deepEqual(request.match(/\bmcp__\w+/g), [ARCHIVE]);
+  });
+
   // stop_hook_active says some Stop hook blocked; the turn it continued is
   // never blocked again, so the request is made once.
   test('a continued turn is never blocked again', () => {
@@ -216,5 +241,12 @@ describe('session-signoff: registration', () => {
     assert.deepEqual(tools, [ARCHIVE], `the request names one tool: ${result.stderr}`);
     const readme = readFileSync(join(REPO_ROOT, PLUGIN, 'README.md'), 'utf-8');
     assert.ok(readme.includes(`"${ARCHIVE}"`), 'the README gives the permission entry to add');
+  });
+
+  test('the README describes the retry after a refusal and the sidebar fallback', () => {
+    const readme = readFileSync(join(REPO_ROOT, PLUGIN, 'README.md'), 'utf-8');
+    assert.match(readme, /Remote Control/);
+    assert.match(readme, /three\s+tries/);
+    assert.match(readme, /sidebar/);
   });
 });
