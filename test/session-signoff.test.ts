@@ -111,7 +111,7 @@ describe('session-signoff: a local session that signs off is asked, once, to arc
     assert.match(refused, /three tries/);
     assert.match(refused, /sidebar/);
     // A sleep still running means the next try is not due yet.
-    assert.match(refused, /still running/);
+    assert.match(refused, /still running, do not call the tool/);
     // Every branch ends the reply with the sign-off line: the refused wait,
     // the try that is not due, and the last refusal.
     assert.equal(refused.split(`"${SIGN_OFF}"`).length - 1, 3, refused);
