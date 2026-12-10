@@ -61,7 +61,7 @@
         "source": "git-subdir",
         "url": "https://github.com/t-d-d/claude-plugins.git",
         "path": "plugins/session-signoff",
-        "ref": "session-signoff--v0.1.0"
+        "ref": "session-signoff--v0.2.0"
       },
       "description": "Ask a session on your own machine to archive itself once its reply ends with the sign-off line."
     }
