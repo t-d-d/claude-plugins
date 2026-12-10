@@ -65,6 +65,25 @@ line and end with `Signing off.` too. Both replies end with the line because
 a dispatcher reads the newest reply, and one without it would read as not
 signed off.
 
+## A Remote Control session in the desktop app
+
+A session the desktop app serves through Remote Control, such as one a
+dispatcher started on your machine, cannot archive itself while the
+connection is live: the app refuses, saying the session still has live work.
+The connection closes only when the dispatcher's archive runs, after the
+signed-off turn ends.
+
+So a refused session starts a background `sleep 60`, ends its reply with
+`Signing off.` for the dispatcher to read, and calls the tool again when the
+sleep wakes it. By then the dispatcher's archive has closed the connection,
+and the session archives itself and leaves the app's sidebar. It makes three
+tries in all. After the third refusal it ends with one line saying to archive
+it from the sidebar, then `Signing off.`.
+
+A woken turn that is refused again ends with the sign-off line too, so the
+hook blocks it with the same request. The session counts its own tries: the
+hook writes nothing, so it cannot count them.
+
 It writes nothing and makes no request. Any error, a payload it cannot read
 included, ends the hook quietly, so it never fails a turn.
 

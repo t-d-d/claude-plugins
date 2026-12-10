@@ -29,7 +29,16 @@ REQUEST = (
     '(the Claude Code desktop app), load it with ToolSearch and call it now to '
     'archive this session, then end your reply with the line "Signing off.". '
     'If you do not have it, reply with one line saying so, then the line '
-    '"Signing off.", and stop.'
+    '"Signing off.", and stop. '
+    'If the tool refuses because the session still has live work (a Remote '
+    'Control client, say), a dispatcher\'s archive will close that '
+    'connection once this turn ends: start `sleep 60` as a background task, '
+    'end your reply with the line "Signing off.", and when the sleep wakes '
+    'you, call the tool again. While a sleep you started for a refused try '
+    'is still running, do not call the tool; end your reply with the line '
+    '"Signing off.". Make three tries in all, counting your own: after the '
+    'third refusal, reply with one line saying to archive this session from '
+    'the app\'s sidebar, then the line "Signing off.".'
 )
 
 # A project that registers this hook in its own settings keeps it here.
@@ -66,7 +75,8 @@ def sign_off(hook):
     stop with REQUEST, so the model takes one more turn and archives the
     session with the desktop app's own tool, which also closes the app's
     window. A dispatcher's archive cannot, and a local session without Remote
-    Control is beyond it altogether. A turn a Stop hook's block continued
+    Control is beyond it altogether. A refused archive is retried by the
+    session itself, as REQUEST says. A turn a Stop hook's block continued
     (`stop_hook_active`: this hook's or another's) is never blocked again.
     """
     if hook.get('hook_event_name') != 'Stop':
